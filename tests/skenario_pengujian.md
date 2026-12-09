@@ -10,11 +10,11 @@ Akun uji lokal: owner@laundria.id (owner) dan siti@laundria.id (karyawan).
 | T-01 | Login owner dengan akun uji | Masuk ke dashboard | Lulus |
 | T-02 | Login dengan kata sandi salah | Muncul pesan "Email atau kata sandi salah." | Lulus |
 | T-03 | Input order oleh karyawan | Data tersimpan di tabel orders | Lulus |
-| T-04 | Ubah status order di Daftar Nota | (isi setelah diuji) | |
-| T-05 | Laporan owner sesuai order yang dibuat | (isi setelah diuji) | |
-| A-01 | Karyawan membuka halaman owner | (isi setelah diuji) | |
+| T-04 | Ubah status order di Daftar Nota | Status order ORD-7BDFF09C berubah dari Menunggu menjadi Selesai dan tetap Selesai di daftar nota. Dilakukan oleh akun karyawan | Lulus |
+| T-05 | Laporan owner sesuai order yang dibuat | Laporan menampilkan 3 transaksi dengan total Rp 38.500 (10.500 + 7.000 + 21.000) dan rata-rata Rp 12.833. Angka cocok dengan data order | Lulus |
+| A-01 | Karyawan membuka halaman owner | Akun karyawan (Siti) membuka owner/reports.php dan ditolak dengan pesan 'Halaman ini khusus untuk Owner.' Tidak ada data laporan yang tampil | Lulus |
 | A-02 | Halaman owner, karyawan, dan AI dibuka tanpa login | Keempat halaman (karyawan/index.php, owner/reports.php, owner/employees.php, ai/ai.php) dialihkan 302 ke auth/login.php | Lulus |
-| AI-01 | Halaman Analisis dan AI | (isi setelah diuji) | |
+| AI-01 | Halaman Analisis dan AI | Halaman terbuka tanpa error. Peringatan tren omzet 7 hari tampil (Rp 38.500, stabil) dan status order sesuai estimasi. Prediksi, saran, dan broadcast terkunci di paket tanpa Premium | Lulus |
 
 ## Temuan
 
