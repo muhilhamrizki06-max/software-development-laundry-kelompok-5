@@ -22,6 +22,9 @@ $lateOrders = $conn->query("SELECT o.*, c.name AS cname FROM orders o JOIN custo
 
 $avgHarian = (float)$conn->query("SELECT COALESCE(AVG(harian),0) a FROM (SELECT DATE(created_at) d, SUM(amount) harian FROM orders WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY) GROUP BY d) t")->fetch_assoc()['a'];
 $prediksiBulanDepan = round($avgHarian * 30);
+require_once __DIR__ . '/forecast.php';
+$fc = forecast_omzet($conn);
+$pesanSimpan = '';
 
 $topService = $conn->query("SELECT s.name, COUNT(oi.id) AS cnt FROM order_items oi JOIN services s ON oi.service_id = s.id GROUP BY s.id ORDER BY cnt DESC LIMIT 1")->fetch_assoc();
 $bestName = $topService['name'] ?? 'Cuci Komplit Reguler';
@@ -51,6 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $judulIns = "Draf Broadcast (" . ($audience === 'ready' ? 'Siap Diambil' : 'Promo Pelanggan') . ")";
         $stmtIns->bind_param("ss", $judulIns, $draft);
         $stmtIns->execute();
+    } elseif (isset($_POST['simpan_prediksi']) && $isPremium && verify_csrf()) {
+        $pesanSimpan = simpan_prediksi($conn, $fc);
     } elseif (isset($_POST['send_sim']) && $isPremium && !empty($cfg['messaging']) && trim($draft) !== '') {
         $sentMsg = "Broadcast berhasil dikirim (simulasi) ke " . count($eligible) . " pelanggan yang menyetujui pesan.";
     }
@@ -114,6 +119,20 @@ $riwayatInsight = $conn->query("SELECT * FROM ai_insight ORDER BY id DESC LIMIT 
         <p style="font-size:12px; color:#83988b; line-height:1.6; margin-bottom:12px;">
           Dihitung dari rata-rata transaksi harian aktual (<b><?= money($avgHarian) ?>/hari</b>). Layanan terlaris saat ini adalah <b style="color:#1f7559;"><?= htmlspecialchars($bestName) ?></b>.
         </p>
+        <div class="alert <?= $fc['ok'] ? 'alert-success' : 'alert-warning' ?>" style="font-size:11px; margin-bottom:12px;">
+          <?php if ($fc['ok']): ?>
+            <b>Prediksi regresi linear:</b> <?= money($fc['prediksi_30_hari']) ?> untuk 30 hari ke depan (tren <?= $fc['tren'] ?>, dari <?= $fc['jumlah_hari'] ?> hari data). Pembanding rata-rata bergerak 7 hari: <?= money($fc['rata_bergerak_30_hari']) ?>.
+          <?php else: ?>
+            <b>Prediksi regresi linear:</b> <?= htmlspecialchars($fc['pesan']) ?>
+          <?php endif; ?>
+        </div>
+        <?php if ($pesanSimpan): ?><div class="alert alert-success" style="font-size:11px; margin-bottom:12px;"><?= htmlspecialchars($pesanSimpan) ?></div><?php endif; ?>
+        <?php if ($fc['ok']): ?>
+        <form method="POST" style="margin-bottom:12px;">
+          <?= csrf_field() ?>
+          <button type="submit" name="simpan_prediksi" class="btn-secondary btn-block">Simpan prediksi ke riwayat</button>
+        </form>
+        <?php endif; ?>
         <div class="alert alert-warning" style="font-size:11px; margin-bottom:16px;">
           <b>Rekomendasi Keputusan:</b> Pastikan stok deterjen dan parfum mencukupi untuk proyeksi omzet bulan depan, serta kirim pesan pengingat ke pelanggan lama.
         </div>

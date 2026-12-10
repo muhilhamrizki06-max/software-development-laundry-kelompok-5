@@ -15,6 +15,9 @@ Akun uji lokal: owner@laundria.id (owner) dan siti@laundria.id (karyawan).
 | A-01 | Karyawan membuka halaman owner | Akun karyawan (Siti) membuka owner/reports.php dan ditolak dengan pesan 'Halaman ini khusus untuk Owner.' Tidak ada data laporan yang tampil | Lulus |
 | A-02 | Halaman owner, karyawan, dan AI dibuka tanpa login | Keempat halaman (karyawan/index.php, owner/reports.php, owner/employees.php, ai/ai.php) dialihkan 302 ke auth/login.php | Lulus |
 | AI-01 | Halaman Analisis dan AI | Halaman terbuka tanpa error. Peringatan tren omzet 7 hari tampil (Rp 38.500, stabil) dan status order sesuai estimasi. Prediksi, saran, dan broadcast terkunci di paket tanpa Premium | Lulus |
+| AI-02 | Prediksi regresi linear (Premium, data 22 hari) | (isi setelah diuji) | |
+| AI-03 | Data kurang dari batas minimum | (isi setelah diuji) | |
+| AI-04 | Simpan prediksi ke riwayat insight | (isi setelah diuji) | |
 
 ## Temuan
 
