@@ -1,6 +1,6 @@
 # Desain Database
 
-Database: `laundria2` (MySQL/MariaDB InnoDB, charset `utf8mb4`).
+Database: `laundria` (MySQL/MariaDB InnoDB, charset `utf8mb4`).
 
 Skema lengkap tersedia di `database/schema.sql` dengan 13 tabel:
 

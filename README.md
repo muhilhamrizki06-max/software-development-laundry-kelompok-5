@@ -24,7 +24,7 @@ Aplikasi manajemen operasional laundry berbasis web menggunakan PHP Native dan M
 
 1. Clone repository ke folder `htdocs` XAMPP.
 2. Jalankan Apache dan MySQL di XAMPP.
-3. Import `database/schema.sql` melalui phpMyAdmin atau MySQL CLI (akan membuat database `laundria2` beserta data demo).
+3. Import `database/schema.sql` melalui phpMyAdmin atau MySQL CLI (akan membuat database `laundria` beserta data demo).
 4. Sesuaikan host, user, password, dan nama database di `config/koneksi.php` bila diperlukan.
 5. Akses aplikasi melalui browser (misal `http://localhost/software-development-laundry-kelompok-5/`).
 
@@ -34,7 +34,7 @@ Aplikasi manajemen operasional laundry berbasis web menggunakan PHP Native dan M
 1. Install XAMPP, jalankan Apache dan MySQL.
 2. Clone repo ke folder `C:\xampp\htdocs\`:
    `git clone https://github.com/muhilhamrizki06-max/software-development-laundry-kelompok-5.git`
-3. Buka `http://localhost/phpmyadmin`, buat database bernama `laundria2`.
+3. Buka `http://localhost/phpmyadmin`, buat database bernama `laundria`.
 4. Import file `database/schema.sql` ke database tersebut.
 5. Buka `config/koneksi.php`, sesuaikan host, user, password MySQL, dan nama database dengan laptop masing-masing. Gunakan `config/koneksi.example.php` sebagai acuan format.
 6. Buka `http://localhost/software-development-laundry-kelompok-5/` di browser.

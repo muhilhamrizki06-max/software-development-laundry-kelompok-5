@@ -7,7 +7,7 @@ if (session_status() === PHP_SESSION_NONE) {
 $host = 'localhost';
 $user = 'root';
 $pass = 'root';
-$db   = 'laundria2';
+$db   = 'laundria';
 
 try {
     $conn = new mysqli($host, $user, $pass, $db);

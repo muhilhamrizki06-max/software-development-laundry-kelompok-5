@@ -1,11 +1,11 @@
 -- Skema Database Laundria (MySQL / MariaDB InnoDB)
 -- Jalankan file ini untuk instalasi baru atau migrasi tabel tambahan.
 
-CREATE DATABASE IF NOT EXISTS `laundria2`
+CREATE DATABASE IF NOT EXISTS `laundria`
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_general_ci;
 
-USE `laundria2`;
+USE `laundria`;
 
 CREATE TABLE IF NOT EXISTS `users` (
   `id` int(11) NOT NULL AUTO_INCREMENT,

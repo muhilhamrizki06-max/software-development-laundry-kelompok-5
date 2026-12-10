@@ -1,6 +1,6 @@
 # Skenario dan Hasil Pengujian Backend
 
-Lingkungan: XAMPP (MySQL), PHP built-in server, database laundria2 dengan schema commit 4df3978.
+Lingkungan: XAMPP (MySQL), PHP built-in server, database laundria dengan schema commit 4df3978.
 Akun uji lokal: owner@laundria.id (owner) dan siti@laundria.id (karyawan).
 
 ## Hasil pengujian
@@ -22,6 +22,6 @@ Akun uji lokal: owner@laundria.id (owner) dan siti@laundria.id (karyawan).
 ## Temuan
 
 1. Dengan schema commit 0f75d17 (12 tabel bahasa Indonesia), login gagal karena auth/login.php membaca kolom password, active, dan name, sedangkan tabel users memakai password_hash, aktif, dan nama.
-2. Dengan schema yang sama, dashboard karyawan error: Table 'laundria2.orders' doesn't exist (karyawan/index.php baris 6). Kode memakai 13 tabel bahasa Inggris, schema 0f75d17 memakai 12 tabel bahasa Indonesia.
+2. Dengan schema yang sama, dashboard karyawan error: Table 'laundria.orders' doesn't exist (karyawan/index.php baris 6). Kode memakai 13 tabel bahasa Inggris, schema 0f75d17 memakai 12 tabel bahasa Indonesia.
 3. Data awal tabel users di schema 0f75d17 berisi hash palsu (REPLACE_DENGAN_HASH_DARI_password_hash), sehingga login tidak mungkin berhasil.
 4. Setelah memakai schema commit 4df3978, login, input order, dan halaman laporan berjalan.

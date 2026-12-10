@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set DB_NAME=laundria2
+set DB_NAME=laundria
 set DB_USER=root
 set MYSQLDUMP=C:\xampp\mysql\bin\mysqldump.exe
 set BACKUP_DIR=%~dp0..\backups
