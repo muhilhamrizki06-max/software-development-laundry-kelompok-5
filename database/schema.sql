@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(100) NOT NULL,
   `email` varchar(100) NOT NULL,
+  `phone` varchar(20) DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `role` enum('owner','employee') NOT NULL DEFAULT 'employee',
   `position` varchar(50) NOT NULL DEFAULT 'Karyawan',

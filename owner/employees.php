@@ -12,8 +12,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $name = trim($_POST['name'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $rawPass = $_POST['password'] ?? '';
-        if ($name === '' || $email === '' || $rawPass === '') {
-            $err = "Nama, email, dan kata sandi wajib diisi.";
+        $phone = trim($_POST['phone'] ?? '');
+        $phoneDigits = preg_replace('/\D/', '', $phone);
+        $phoneSimpan = substr(preg_replace('/[^0-9+]/', '', $phone), 0, 20);
+        if ($name === '' || $email === '' || $rawPass === '' || strlen($phoneDigits) < 8 || strlen($phoneDigits) > 15 || strlen($rawPass) < 8) {
+            $err = "Nama, email, no HP (8-15 angka), dan kata sandi (minimal 8 karakter) wajib diisi.";
         } else {
             $pass = password_hash($rawPass, PASSWORD_DEFAULT);
 
@@ -23,8 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($cek->get_result()->num_rows > 0) {
                 $err = "Email sudah terdaftar di sistem.";
             } else {
-                $stmt = $conn->prepare("INSERT INTO users (name, email, password, role, position, active) VALUES (?, ?, ?, 'employee', 'Karyawan', 1)");
-                $stmt->bind_param("sss", $name, $email, $pass);
+                $stmt = $conn->prepare("INSERT INTO users (name, email, phone, password, role, position, active) VALUES (?, ?, ?, ?, 'employee', 'Karyawan', 1)");
+                $stmt->bind_param("ssss", $name, $email, $phoneSimpan, $pass);
                 $stmt->execute();
                 header("Location: employees.php?msg=added");
                 exit;
@@ -79,6 +82,10 @@ $activeCnt = count(array_filter($emps, fn($e) => $e['active'] == 1));
         <label class="form-label">Email login</label>
         <input type="email" name="email" class="form-input" placeholder="rina@laundria.id" required>
       </div>
+        <div class="form-group">
+          <label class="form-label">Nomor HP</label>
+          <input type="tel" name="phone" class="form-input" maxlength="20" placeholder="08xxxxxxxxxx" required>
+        </div>
       <div class="form-group">
         <label class="form-label">Kata sandi login</label>
         <div style="position:relative;">
