@@ -308,35 +308,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div style="width:100%; max-width:360px;">
       <p style="font-size:10px; font-weight:800; letter-spacing:0.12em; color:#8ca197; text-transform:uppercase;">SELAMAT DATANG KEMBALI</p>
       <h2 style="font-size:26px; font-weight:800; color:#153429; margin-top:4px; letter-spacing:-0.02em;">Masuk ke Laundria</h2>
-      <p style="font-size:12px; color:#83988e; margin:6px 0 22px;">Pilih peran untuk menjelajahi ruang kerja demo.</p>
+      <p style="font-size:12px; color:#83988e; margin:6px 0 22px;">Masukkan email dan kata sandi Anda.</p>
 
       <?php if ($err): ?><div class="alert alert-danger"><?= htmlspecialchars($err) ?></div><?php endif; ?>
 
       <form method="POST">
         <?= csrf_field() ?>
-        <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label">Masuk sebagai</label>
-          <div class="role-grid">
-            <div class="role-box active" id="role-owner" onclick="pilihPeran('owner')">
-              <span class="role-radio"></span>
-              <?= icon('chart', 14) ?>
-              <span>Owner</span>
-            </div>
-            <div class="role-box" id="role-emp" onclick="pilihPeran('employee')">
-              <span class="role-radio"></span>
-              <?= icon('users', 14) ?>
-              <span>Karyawan</span>
-            </div>
-          </div>
-        </div>
-
         <div class="form-group">
           <label class="form-label">Email</label>
           <div class="input-icon-wrap">
             <span class="input-icon-left">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </span>
-            <input type="email" name="email" id="inp-email" placeholder="owner@laundria.id" class="form-input input-with-icon" required>
+            <input type="email" name="email" id="inp-email" placeholder="nama@email.com" class="form-input input-with-icon" required>
           </div>
         </div>
 
@@ -354,10 +338,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-bottom:18px;">
-          <span style="display:inline-flex; align-items:center; gap:6px; color:#7c9288;">
-            <span style="width:6px; height:6px; border-radius:50%; background:#258563;"></span> Mode demonstrasi
-          </span>
-          <a href="javascript:void(0)" onclick="alert('Gunakan kata sandi default: laundria2025')" style="color:#25755a; font-weight:700;">Lupa kata sandi?</a>
+          <span></span>
+          <a href="register.php" style="color:#25755a; font-weight:700;">Daftar akun baru</a>
         </div>
 
         <button type="submit" class="btn-primary btn-block" style="height:44px; font-size:13px;">
@@ -369,13 +351,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <script>
-function pilihPeran(peran) {
-  const isOwner = peran === 'owner';
-  document.getElementById('role-owner').classList.toggle('active', isOwner);
-  document.getElementById('role-emp').classList.toggle('active', !isOwner);
-  document.getElementById('inp-email').placeholder = isOwner ? 'owner@laundria.id' : 'siti@laundria.id';
-  document.getElementById('inp-pass').placeholder = 'Kata sandi';
-}
 
 function togglePass() {
   const inp = document.getElementById('inp-pass');
