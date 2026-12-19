@@ -16,7 +16,7 @@ Akun uji lokal: owner@laundria.id (owner) dan siti@laundria.id (karyawan).
 | A-02 | Halaman owner, karyawan, dan AI dibuka tanpa login | Keempat halaman (karyawan/index.php, owner/reports.php, owner/employees.php, ai/ai.php) dialihkan 302 ke auth/login.php | Lulus |
 | AI-01 | Halaman Analisis dan AI | Halaman terbuka tanpa error. Peringatan tren omzet 7 hari tampil (Rp 38.500, stabil) dan status order sesuai estimasi. Prediksi, saran, dan broadcast terkunci di paket tanpa Premium | Lulus |
 | AI-02 | Prediksi regresi linear (Premium, data 22 hari) | Belum diuji | |
-| AI-03 | Data kurang dari batas minimum | Belum diuji | |
+| AI-03 | Data kurang dari batas minimum | Dengan 1 hari data transaksi, kotak prediksi menampilkan "Data belum memadai: baru 1 hari yang punya transaksi, minimal 7 hari." | Lulus |
 | AI-04 | Simpan prediksi ke riwayat insight | Belum diuji | |
 
 ## Temuan
