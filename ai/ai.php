@@ -39,6 +39,8 @@ $eligible = $custRes->fetch_all(MYSQLI_ASSOC);
 
 $draft = $_POST['draft'] ?? '';
 $sentMsg = '';
+$infoDraf = '';
+$saranGemini = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf_page();
     if (isset($_POST['generate']) && $isPremium) {
@@ -50,10 +52,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $draft = "Halo Kak {nama}, terima kasih telah mempercayakan cucian di Laundria. Coba layanan $bestName untuk hasil lebih bersih, wangi, dan rapi!";
         }
 
+        require_once __DIR__ . '/gemini_tugas.php';
+        $gd = gemini_draf_broadcast($conn, $audience, $draft);
+        if ($gd['ok']) { $draft = $gd['teks']; }
+        $infoDraf = $gd['ok'] ? 'Draf disusun oleh Gemini.' : ('Draf memakai templat bawaan. ' . $gd['pesan']);
         $stmtIns = $conn->prepare("INSERT INTO ai_insight (tipe, judul, isi) VALUES ('broadcast', ?, ?)");
         $judulIns = "Draf Broadcast (" . ($audience === 'ready' ? 'Siap Diambil' : 'Promo Pelanggan') . ")";
         $stmtIns->bind_param("ss", $judulIns, $draft);
         $stmtIns->execute();
+    } elseif (isset($_POST['saran_gemini']) && $isPremium && verify_csrf()) {
+        require_once __DIR__ . '/gemini_tugas.php';
+        $jenis = ($_POST['saran_gemini'] === 'stok') ? 'stok' : 'bisnis';
+        $saranGemini = ($jenis === 'stok') ? gemini_saran_stok($conn) : gemini_saran_bisnis($conn);
+        $saranGemini['jenis'] = $jenis;
     } elseif (isset($_POST['simpan_prediksi']) && $isPremium && verify_csrf()) {
         $pesanSimpan = simpan_prediksi($conn, $fc);
     } elseif (isset($_POST['send_sim']) && $isPremium && !empty($cfg['messaging']) && trim($draft) !== '') {
@@ -96,6 +107,17 @@ $riwayatInsight = $conn->query("SELECT * FROM ai_insight ORDER BY id DESC LIMIT 
       </div>
     <?php endif; ?>
 
+    <?php require_once __DIR__ . '/gemini_tugas.php'; $stokMasalah = array_filter(stok_status($conn), fn($s) => $s['status'] !== 'aman'); $trenHarga = stok_tren_harga($conn); ?>
+    <?php foreach ($stokMasalah as $sm): ?>
+      <div class="alert <?= $sm['status'] === 'habis' ? 'alert-danger' : 'alert-warning' ?>" style="margin-bottom:8px;">
+        <b>Stok <?= htmlspecialchars($sm['status']) ?>:</b> <?= htmlspecialchars($sm['name']) ?> tersisa <?= (float)$sm['quantity'] ?> <?= htmlspecialchars($sm['unit']) ?> (minimum <?= (float)$sm['minimum'] ?>).<?php if ($sm['sisa_hari'] !== null): ?> Perkiraan habis dalam <?= (int)$sm['sisa_hari'] ?> hari.<?php endif; ?>
+      </div>
+    <?php endforeach; ?>
+    <?php foreach ($trenHarga as $th): ?>
+      <div class="alert <?= $th['arah'] === 'naik' ? 'alert-warning' : 'alert-success' ?>" style="margin-bottom:8px;">
+        <b>Harga beli <?= htmlspecialchars($th['arah']) ?>:</b> <?= htmlspecialchars($th['name']) ?> <?= abs($th['persen']) ?>% dibanding pembelian sebelumnya.
+      </div>
+    <?php endforeach; ?>
     <?php if ($lateOrders->num_rows === 0): ?>
       <div class="alert alert-success" style="margin:0;">Semua order aktif sesuai jadwal estimasi selesai.</div>
     <?php else: while ($lo = $lateOrders->fetch_assoc()): ?>
@@ -165,6 +187,7 @@ $riwayatInsight = $conn->query("SELECT * FROM ai_insight ORDER BY id DESC LIMIT 
           <?php if (empty($cfg['messaging'])): ?>
             <div class="alert alert-warning">Aktifkan layanan pesan di halaman <a href="../owner/license.php" style="text-decoration:underline;">Lisensi</a> untuk mengirim broadcast.</div>
           <?php endif; ?>
+          <?php if ($infoDraf): ?><div class="alert alert-warning" style="font-size:11px; margin-bottom:10px;"><?= htmlspecialchars($infoDraf) ?></div><?php endif; ?>
           <?php if ($sentMsg): ?><div class="alert alert-success"><?= htmlspecialchars($sentMsg) ?></div><?php endif; ?>
           <div style="display:grid; grid-template-columns: 110px 1fr; gap:8px;">
             <button type="button" id="btn-salin-draft" class="btn-secondary">Salin</button>
@@ -175,6 +198,23 @@ $riwayatInsight = $conn->query("SELECT * FROM ai_insight ORDER BY id DESC LIMIT 
         </form>
       </section>
     </div>
+
+    <section class="panel panel-pad" style="margin-bottom:20px;">
+      <p class="eyebrow" style="color:#b58048;">Asisten Gemini *</p>
+      <h3 class="section-title">Saran bisnis dan stok dari Gemini</h3>
+      <p class="section-sub">Gemini hanya menerima angka ringkasan, tanpa nama atau nomor pelanggan.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin:12px 0;">
+        <form method="POST"><?= csrf_field() ?><button type="submit" name="saran_gemini" value="bisnis" class="btn-secondary">Minta saran bisnis</button></form>
+        <form method="POST"><?= csrf_field() ?><button type="submit" name="saran_gemini" value="stok" class="btn-secondary">Minta saran stok</button></form>
+      </div>
+      <?php if ($saranGemini): ?>
+        <div class="alert <?= $saranGemini['ok'] ? 'alert-success' : 'alert-warning' ?>" style="font-size:12px; white-space:pre-line;">
+          <b><?= $saranGemini['jenis'] === 'stok' ? 'Saran stok' : 'Saran bisnis' ?> (<?= htmlspecialchars($saranGemini['sumber']) ?>):</b>
+<?= htmlspecialchars($saranGemini['teks']) ?>
+          <?php if (!$saranGemini['ok'] && $saranGemini['pesan']): ?><br><i><?= htmlspecialchars($saranGemini['pesan']) ?></i><?php endif; ?>
+        </div>
+      <?php endif; ?>
+    </section>
 
     <section class="panel">
       <div class="panel-pad"><h3 class="section-title">Riwayat Insight & Draf AI</h3></div>
