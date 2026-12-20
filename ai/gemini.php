@@ -30,7 +30,7 @@ function gemini_tanya(string $prompt): array {
     $url  = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($c['model']) . ':generateContent';
     $body = json_encode([
         'contents'         => [['role' => 'user', 'parts' => [['text' => $prompt]]]],
-        'generationConfig' => ['temperature' => 0.6, 'maxOutputTokens' => 600],
+        'generationConfig' => ['temperature' => 0.6, 'maxOutputTokens' => 2048],
     ]);
 
     $ch = curl_init($url);
@@ -58,7 +58,14 @@ function gemini_tanya(string $prompt): array {
         return $gagal('Gemini mengembalikan kode ' . $kode . ($m !== '' ? ': ' . mb_substr($m, 0, 120) : ''), $kode);
     }
 
-    $teks = is_array($data) ? (string)($data['candidates'][0]['content']['parts'][0]['text'] ?? '') : '';
-    if (trim($teks) === '') { return $gagal('Gemini tidak mengembalikan teks (mungkin diblokir filter).', $kode); }
+    $teks = '';
+    if (is_array($data)) {
+        foreach (($data['candidates'][0]['content']['parts'] ?? []) as $bagian) {
+            if (isset($bagian['text']) && empty($bagian['thought'])) { $teks .= $bagian['text']; }
+        }
+    }
+    $selesai = is_array($data) ? (string)($data['candidates'][0]['finishReason'] ?? '') : '';
+    $blokir  = is_array($data) ? (string)($data['promptFeedback']['blockReason'] ?? '') : '';
+    if (trim($teks) === '') { return $gagal('Gemini tidak mengembalikan teks' . ($blokir !== '' ? ' (diblokir: ' . $blokir . ')' : ($selesai !== '' ? ' (alasan selesai: ' . $selesai . ')' : '')) . '.', $kode); }
     return ['ok' => true, 'teks' => trim($teks), 'pesan' => '', 'kode' => $kode];
 }
